@@ -25,5 +25,68 @@ The feature selection techniques used are:
 
 # CODING AND OUTPUT:
        # INCLUDE YOUR CODING AND OUTPUT SCREENSHOTS HERE
+```
+import pandas as pd
+import seaborn as sns
+
+from sklearn.preprocessing import StandardScaler
+from sklearn.feature_selection import RFE, SelectFromModel
+from sklearn.linear_model import LogisticRegression
+
+# 1. Load Titanic Dataset
+data = sns.load_dataset('titanic')
+
+# 2. Select all features and target
+df = data.dropna(subset=['survived']).copy()
+
+# Convert categorical columns into numerical columns
+X = pd.get_dummies(
+    df.drop('survived', axis=1),
+    drop_first=True
+)
+
+y = df['survived']
+
+# 3. Handle missing values
+X = X.fillna(X.median())
+
+# 4. Scale features
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# 5. RFE Feature Selection
+model = LogisticRegression(max_iter=1000)
+
+rfe = RFE(model, n_features_to_select=5)
+rfe.fit(X_scaled, y)
+
+print("RFE:", X.columns[rfe.get_support()].tolist())
+
+# 6. L1 (Lasso) Feature Selection
+lasso = SelectFromModel(
+    LogisticRegression(penalty='l1',
+                       solver='liblinear',
+                       max_iter=1000)
+)
+
+lasso.fit(X_scaled, y)
+
+print("L1 Selection:", X.columns[lasso.get_support()].tolist())
+
+# 7. L2 (Ridge) Feature Selection
+ridge = SelectFromModel(
+    LogisticRegression(penalty='l2',
+                       solver='liblinear',
+                       max_iter=1000),
+    threshold='median'
+)
+
+ridge.fit(X_scaled, y)
+
+print("L2 Selection:", X.columns[ridge.get_support()].tolist())
+```
+<img width="499" height="560" alt="image" src="https://github.com/user-attachments/assets/66aa3c61-8f28-4f01-88c6-9c53e2893a9d" />
+
 # RESULT:
        # INCLUDE YOUR RESULT HERE
+Feature Scaling and Feature Selection process performed successfully
